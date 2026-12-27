@@ -1,10 +1,19 @@
-I'm **Jhol Hewres**, a Principal Software Engineer building open source & production-ready AI systems — not just notebooks.
+I'm **Jhol Hewres**, a Principal Software Engineer. I build open source tools for people who work with coding agents, and AI systems that run in production.
 
-Currently a **Principal Software Engineer** at **HostGator Latin America**, working on strategic AI initiatives applied to products — including **GatorClaw**, an AI agent platform born from my open-source project **devclaw** that now also serves Bluehost, and **GatorLLM**, the LLM gateway that centralizes model consumption across HostGator products.
+I currently work at **HostGator Latin America** on strategic AI initiatives applied to products. The main ones are **GatorClaw**, an AI agent platform born from my open source project **devclaw** that now also serves Bluehost, and **GatorLLM**, the LLM gateway that centralizes model consumption across HostGator products.
 
-Previously, I co-founded **IntegraBot.ai**, a no-code platform for creating and deploying AI agents integrated with WhatsApp Business API, serving hospitality, real estate, and legal services.
+Before that, I co-founded **IntegraBot.ai**, a no-code platform for creating and deploying AI agents integrated with the WhatsApp Business API, serving hospitality, real estate and legal services.
 
-## What I do day-to-day
+## Open source
+
+- [devpit](https://github.com/jholhewres/devpit): a desktop app to follow and organize coding agents
+- [devpit Agents node](https://github.com/jholhewres/devpit-agents-node): connects your computer to [devpit Agents](https://agents.devpit.app) and runs your agents on it
+- [devflow](https://github.com/jholhewres/devflow): an engineering flow in which work is done only when there is evidence
+- [Anchored](https://github.com/jholhewres/anchored): one local memory shared by all your coding agents
+
+The others are on the [projects](/projects) page.
+
+## What I do day to day
 
 - Multi-agent systems with LangChain/LangGraph and intent routing
 - RAG pipelines (chunking, embeddings, reranking, vector databases)
@@ -14,14 +23,14 @@ Previously, I co-founded **IntegraBot.ai**, a no-code platform for creating and 
 
 ## Background
 
-10+ years in software engineering. I've led teams of up to 11 engineers, built financial systems with banking integrations, and scaled platforms to 100k+ users.
+10+ years in software engineering. I've led a team of 11 people, built financial systems with banking integrations and worked on a platform with 100k+ users.
 
-**Stack:** TypeScript, Go, PHP, Python | AWS, Docker, PostgreSQL, pgvector
+**Stack:** Go, Rust, TypeScript, PHP, Python | AWS, Docker, PostgreSQL, pgvector
 
-## Philosophy
+## How I think about the work
 
-I believe in shipping AI that works reliably in production. Good AI engineering isn't just about model performance — it's about observability, cost control, latency, and graceful degradation when things go wrong.
+An AI system has to work reliably in production. That depends on the model, but also on observability, cost, latency and what happens when something fails.
 
 ## Beyond code
 
-When I'm not building AI systems, you'll find me exploring new research papers, contributing to open-source projects, or writing about AI engineering on this blog.
+Outside of work, I read research papers, contribute to open source projects and write about AI engineering on this blog.

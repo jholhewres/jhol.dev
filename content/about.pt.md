@@ -1,12 +1,21 @@
-Sou **Jhol Hewres**, Principal Software Engineer construindo sistemas de IA open source e prontos para produção — não apenas em notebooks.
+Sou **Jhol Hewres**, Principal Software Engineer. Faço ferramentas open source para quem trabalha com agentes de código e sistemas de IA que rodam em produção.
 
-Atualmente sou **Principal Software Engineer** na **HostGator América Latina**, atuando em iniciativas estratégicas de IA aplicadas a produtos — incluindo o **GatorClaw**, plataforma de agentes de IA nascida do meu projeto open source **devclaw** e que hoje também atende a Bluehost, e o **GatorLLM**, gateway de LLMs que centraliza o consumo de modelos nos produtos da HostGator.
+Hoje trabalho na **HostGator América Latina**, em iniciativas estratégicas de IA aplicadas a produtos. Os principais são o **GatorClaw**, plataforma de agentes de IA nascida do meu projeto open source **devclaw** e que hoje também atende a Bluehost, e o **GatorLLM**, gateway de LLMs que centraliza o consumo de modelos nos produtos da HostGator.
 
-Anteriormente, co-fundei a **IntegraBot.ai**, plataforma no-code para criação e deploy de agentes de IA integrados a WhatsApp Business API, atendendo hotelaria, imobiliárias e serviços jurídicos.
+Antes disso, cofundei a **IntegraBot.ai**, plataforma no-code para criação e deploy de agentes de IA integrados à WhatsApp Business API, atendendo hotelaria, imobiliárias e serviços jurídicos.
+
+## Open source
+
+- [devpit](https://github.com/jholhewres/devpit): app desktop para acompanhar e organizar agentes de código
+- [Nó do devpit Agents](https://github.com/jholhewres/devpit-agents-node): conecta o seu computador ao [devpit Agents](https://agents.devpit.app) e roda seus agentes nele
+- [devflow](https://github.com/jholhewres/devflow): fluxo de engenharia em que o trabalho só termina quando há evidência
+- [Anchored](https://github.com/jholhewres/anchored): uma memória local compartilhada por todos os seus agentes de código
+
+Os outros estão na página de [projetos](/projects).
 
 ## O que faço no dia a dia
 
-- Sistemas multi-agentes com LangChain/LangGraph e roteamento de intenções
+- Sistemas multiagentes com LangChain/LangGraph e roteamento de intenções
 - Pipelines de RAG (chunking, embeddings, reranking, bancos vetoriais)
 - LLMOps: tracing, avaliação de respostas, monitoramento de alucinações e custos
 - Integração com múltiplas LLMs (OpenAI, Claude, Gemini) com estratégias de fallback
@@ -14,14 +23,14 @@ Anteriormente, co-fundei a **IntegraBot.ai**, plataforma no-code para criação 
 
 ## Trajetória
 
-10+ anos em engenharia de software. Liderei times de até 11 engenheiros, construí sistemas financeiros com integrações bancárias e escalei plataformas para 100k+ usuários.
+10+ anos em engenharia de software. Liderei um time de 11 pessoas, construí sistemas financeiros com integrações bancárias e trabalhei em uma plataforma com 100k+ usuários.
 
-**Stack:** TypeScript, Go, PHP, Python | AWS, Docker, PostgreSQL, pgvector
+**Stack:** Go, Rust, TypeScript, PHP, Python | AWS, Docker, PostgreSQL, pgvector
 
-## Filosofia
+## Como penso o trabalho
 
-Acredito em entregar IA que funciona de forma confiável em produção. Boa engenharia de IA não é só sobre performance de modelo — é sobre observabilidade, controle de custos, latência e degradação graciosa quando as coisas dão errado.
+Um sistema de IA precisa funcionar de forma confiável em produção. Isso depende do modelo, mas também de observabilidade, custo, latência e do que acontece quando algo falha.
 
 ## Além do código
 
-Quando não estou construindo sistemas de IA, você me encontra explorando novos papers de pesquisa, contribuindo para projetos open-source ou escrevendo sobre engenharia de IA neste blog.
+Fora do trabalho, leio papers de pesquisa, contribuo com projetos open source e escrevo sobre engenharia de IA neste blog.

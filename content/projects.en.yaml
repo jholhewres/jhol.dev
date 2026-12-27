@@ -1,47 +1,71 @@
 - name: "devpit"
-  description: "Open source agentic development environment. One workspace per project: a board where moving a card runs the work, agent sessions (Claude Code, Codex, Cursor CLI, Gemini) and an Orchestrator above every project. Its Devflow plugin takes a card from brief to done, with reviewers on different CLIs, evidence and gates."
+  description: "A desktop app that keeps your coding agents in view: one terminal you are watching, a board per project whose columns run steps, a git worktree per card and the cost of every agent call. An orchestrator chat sees every project and hands work to sessions. Open source, Apache 2.0."
   tags: [rust, tauri, react, typescript, ai, mcp]
   url: "https://github.com/jholhewres/devpit"
   featured: true
 
+- name: "devpit Agents"
+  description: "A web app where you talk with an assistant and your agents. The node pairs your computer with it and runs the work there, with your own Claude Code and tmux sessions. The node is open source (Apache 2.0); the web app is not."
+  tags: [typescript, ai, agents, claude-code, mcp]
+  url: "https://github.com/jholhewres/devpit-agents-node"
+  featured: true
+
+- name: "devflow"
+  description: "An engineering flow for coding agents, as an MCP server and plugin: briefing, context, plan, execution, review and completion. Work is done when the evidence says so: checks green after the last change, each criterion proven and a review that blocks nothing. Open source, Apache 2.0."
+  tags: [rust, ai, mcp, devtools]
+  url: "https://github.com/jholhewres/devflow"
+  featured: true
+
 - name: "Anchored"
-  description: "Persistent, cross-tool memory for AI agents. Local-first MCP server in Go: hybrid search (vector + BM25), local ONNX embeddings, bitemporal knowledge graph. One memory for Claude Code, Cursor, OpenCode, Gemini CLI, and more — 100% offline."
+  description: "One local memory for every coding agent on your machine. Claude Code, Cursor, Codex, OpenCode, Gemini CLI and other MCP tools read and write the same store. Hybrid search (vector + BM25), local embeddings and a knowledge graph in a single Go binary. Nothing leaves the machine unless you add a remote. Open source, MIT."
   tags: [go, ai, mcp, memory, sqlite]
   url: "https://github.com/jholhewres/anchored"
   featured: true
 
 - name: "Anchored OSS"
-  description: "Self-hosted team memory server for devs who code with AI. Syncs project facts, decisions, and learnings across machines and tools, with privacy guardrails, audit log, and an embedded dashboard. Single Go binary, Postgres or SQLite."
+  description: "Self-hosted memory server for teams that code with AI. Shares project facts, decisions and learnings between developers and tools, with privacy guardrails, an audit log and an embedded dashboard. Single Go binary, Postgres or SQLite. Source available under the FSL license."
   tags: [go, ai, memory, self-hosted, team, react]
   url: "https://github.com/jholhewres/anchored_oss"
   featured: true
 
-- name: "DevClaw"
-  description: "AI agent for dev teams. Single binary, runs everywhere. Automates code review, testing, and deployment workflows."
-  tags: [go, ai, cli, devtools]
-  url: "https://github.com/jholhewres/devclaw"
-  featured: true
+- name: "MyTVLG"
+  description: "Ad-free home screen for LG webOS TVs: apps and inputs, new releases and where to watch them, series tracking, a Kids zone and optional IPTV. Installed through the official Developer Mode, no root."
+  tags: [javascript, webos, tv]
+  url: "https://github.com/jholhewres/mytvlg"
+  featured: false
+
+- name: "Draftmind"
+  description: "Draft guide and in-match coach for Dota 2, in the browser. Reads the pick screen from a photo, suggests heroes and items, and coaches by text or voice. Independent fan tool."
+  tags: [go, ai, vision, games]
+  url: "https://github.com/jholhewres/draftmind"
+  featured: false
+
+- name: "assay"
+  description: "CLI that measures a text against a rubric, and calibrates the rubric against cases you already know the answer to. Also a Claude Code plugin."
+  tags: [javascript, ai, evals, cli]
+  url: "https://github.com/jholhewres/assay"
+  featured: false
 
 - name: "AgentGo"
-  description: "High-performance multi-agent AI framework in Go. Build, orchestrate, and deploy AI agents with minimal overhead."
+  description: "Go framework for multi-agent systems: agents with tools, teams and workflows, as an SDK or a REST API, with support for several LLM providers."
   tags: [go, ai, agents, llm]
   url: "https://github.com/jholhewres/agent-go"
-  featured: true
-
-- name: "IntegraClaw"
-  description: "Multi-tenant SaaS that connects 40+ services (Google, Microsoft, Slack, Notion, Stripe, and more) to AI agents via OAuth and API tokens. Exposes integrations as reusable tools with billing, rate limiting, and a management dashboard."
-  tags: [go, ai, oauth, saas, mcp, react]
-  url: "https://integraclaw.dev"
-  featured: true
-
-- name: "IntegraBot.ai"
-  description: "No-code platform for creating and deploying AI agents integrated with WhatsApp Business API. Multi-agent systems with intent routing, serving hospitality, real estate, and legal services."
-  tags: [ai, langchain, langgraph, whatsapp, mcp, saas]
-  url: "https://integrabot.ai"
-  featured: true
+  featured: false
 
 - name: "WhatsGo API"
-  description: "WhatsApp Business API integration library for Go. Type-safe, well-documented, production-ready."
+  description: "Multi-instance WhatsApp REST API in Go, built on whatsmeow. Messages, groups, webhooks and an embedded dashboard, with Postgres or SQLite."
   tags: [go, whatsapp, api, messaging]
-  url: "https://github.com/jholhewres/whatsgo"
+  url: "https://github.com/jholhewres/whatsgo-api"
+  featured: false
+
+- name: "DevClaw"
+  description: "Earlier project, now archived. AI agent for tech teams in a single Go binary, with CLI, web UI, MCP server and messaging channels."
+  tags: [go, ai, cli, devtools]
+  url: "https://github.com/jholhewres/devclaw"
+  featured: false
+
+- name: "IntegraBot.ai"
+  description: "Platform I co-founded for creating AI agents that work on WhatsApp, without code, for hospitality, real estate and legal services."
+  tags: [ai, langchain, langgraph, whatsapp, mcp, saas]
+  url: "https://integrabot.ai"
   featured: false
