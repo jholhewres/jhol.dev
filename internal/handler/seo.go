@@ -135,7 +135,7 @@ func (s *SEO) rssFeed(w http.ResponseWriter, r *http.Request) {
 		Channel: rssChannel{
 			Title:       "Jhol Hewres — Blog",
 			Link:        baseURL,
-			Description: "Principal Software Engineer. AI Agents & Developer Tooling — building open source & production-ready AI systems.",
+			Description: "Principal Software Engineer. I build open source tools for coding agents and AI systems that run in production.",
 			Language:    "en",
 			PubDate:     pubDate,
 			Items:       items,

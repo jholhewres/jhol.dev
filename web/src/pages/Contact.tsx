@@ -4,7 +4,7 @@ import BackNav from "../components/BackNav";
 
 export default function Contact() {
   const { t } = useLanguage();
-  useSEO({ title: "Contact", description: "Get in touch with Jhol Hewres.", url: "/contact" });
+  useSEO({ title: t("nav.contact"), description: t("seo.contact"), url: "/contact" });
 
   return (
     <div className="py-8">

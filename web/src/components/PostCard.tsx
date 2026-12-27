@@ -18,14 +18,14 @@ export default function PostCard({
   tags,
   readingTime,
 }: PostCardProps) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
 
   return (
     <article className="group">
       <Link to={`/blog/${slug}`} className="block">
         <div className="flex items-center gap-2 text-sm text-[var(--color-fg-subtle)] mb-1">
           <time dateTime={date}>
-            {new Date(date + "T00:00:00").toLocaleDateString("en-US", {
+            {new Date(date + "T00:00:00").toLocaleDateString(lang === "pt" ? "pt-BR" : "en-US", {
               year: "numeric",
               month: "short",
               day: "numeric",

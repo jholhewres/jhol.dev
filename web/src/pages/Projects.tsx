@@ -16,7 +16,7 @@ export default function Projects() {
   const { lang, t } = useLanguage();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
-  useSEO({ title: "Projects", description: "Open source projects and tools built by Jhol Hewres.", url: "/projects" });
+  useSEO({ title: t("nav.projects"), description: t("seo.projects"), url: "/projects" });
 
   useEffect(() => {
     setLoading(true);
@@ -53,15 +53,20 @@ export default function Projects() {
           )}
 
           {others.length > 0 && (
-            <div className="grid gap-4">
-              {others.map((p) => (
-                <ProjectCard key={p.name} project={p} />
-              ))}
+            <div>
+              <h2 className="text-sm font-medium text-[var(--color-fg-subtle)] uppercase tracking-wide mb-4">
+                {t("projects.others")}
+              </h2>
+              <div className="grid gap-4">
+                {others.map((p) => (
+                  <ProjectCard key={p.name} project={p} />
+                ))}
+              </div>
             </div>
           )}
 
           {projects.length === 0 && (
-            <p className="text-[var(--color-fg-subtle)] text-center py-12">No projects yet.</p>
+            <p className="text-[var(--color-fg-subtle)] text-center py-12">{t("projects.empty")}</p>
           )}
         </div>
       )}

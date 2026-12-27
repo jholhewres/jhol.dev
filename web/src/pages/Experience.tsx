@@ -16,7 +16,7 @@ export default function Experience() {
   const { lang, t } = useLanguage();
   const [items, setItems] = useState<ExperienceItem[]>([]);
   const [loading, setLoading] = useState(true);
-  useSEO({ title: "Experience", description: "Professional experience and career history of Jhol Hewres.", url: "/experience" });
+  useSEO({ title: t("nav.experience"), description: t("seo.experience"), url: "/experience" });
 
   useEffect(() => {
     setLoading(true);
@@ -74,7 +74,7 @@ export default function Experience() {
           </div>
         </div>
       ) : (
-        <p className="text-[var(--color-fg-subtle)] text-center py-12">No experience listed.</p>
+        <p className="text-[var(--color-fg-subtle)] text-center py-12">{t("experience.empty")}</p>
       )}
     </div>
   );

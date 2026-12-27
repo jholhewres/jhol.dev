@@ -19,7 +19,7 @@ export default function Blog() {
   const [posts, setPosts] = useState<PostSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterTag, setFilterTag] = useState<string | null>(null);
-  useSEO({ title: "Blog", description: "Articles about AI engineering, Go, React, and software architecture.", url: "/blog" });
+  useSEO({ title: t("nav.blog"), description: t("seo.blog"), url: "/blog" });
 
   useEffect(() => {
     setLoading(true);
@@ -86,7 +86,7 @@ export default function Blog() {
             ))}
           </div>
           {filtered.length === 0 && (
-            <p className="text-[var(--color-fg-subtle)] text-center py-12">No posts yet.</p>
+            <p className="text-[var(--color-fg-subtle)] text-center py-12">{t("blog.empty")}</p>
           )}
         </>
       )}

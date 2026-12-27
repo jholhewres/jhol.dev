@@ -77,7 +77,7 @@ export default function BlogPost() {
   if (notFound) {
     return (
       <div className="py-16 text-center">
-        <h1 className="text-2xl font-bold mb-4">Post not found</h1>
+        <h1 className="text-2xl font-bold mb-4">{t("blog.not_found")}</h1>
         <Link to="/blog" className="text-accent hover:text-accent-hover">
           &larr; {t("home.view_all")}
         </Link>
@@ -139,8 +139,8 @@ export default function BlogPost() {
         <button
           onClick={() => setReadingMode(!readingMode)}
           className="inline-flex items-center gap-1.5 text-xs text-[var(--color-fg-subtle)] hover:text-[var(--color-fg-muted)] transition-colors px-2 py-1 rounded border border-transparent hover:border-[var(--color-border)]"
-          aria-label={readingMode ? "Exit reading mode" : "Enter reading mode"}
-          title={readingMode ? "Exit reading mode" : "Reading mode"}
+          aria-label={readingMode ? t("blog.exit_reading_mode") : t("blog.reading_mode")}
+          title={readingMode ? t("blog.exit_reading_mode") : t("blog.reading_mode")}
         >
           <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
             {readingMode ? (
@@ -158,7 +158,7 @@ export default function BlogPost() {
         <h1 className={`font-bold mb-2 transition-all duration-300 ${readingMode ? "text-3xl" : "text-2xl"}`}>{post.title}</h1>
         <div className={`flex items-center gap-2 text-sm text-[var(--color-fg-subtle)] ${readingMode ? "justify-center" : ""}`}>
           <time dateTime={post.date}>
-            {new Date(post.date + "T00:00:00").toLocaleDateString("en-US", {
+            {new Date(post.date + "T00:00:00").toLocaleDateString(lang === "pt" ? "pt-BR" : "en-US", {
               year: "numeric",
               month: "long",
               day: "numeric",

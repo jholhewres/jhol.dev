@@ -1,10 +1,12 @@
+import { useLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
 
 export default function ThemeToggle() {
   const { mode, cycle } = useTheme();
 
-  const label = mode === "system" ? "Auto" : mode === "light" ? "Light" : "Dark";
-  const title = `Theme: ${label} (click to cycle)`;
+  const { t } = useLanguage();
+
+  const title = `${t("theme.label")}: ${t(`theme.${mode}`)} (${t("theme.hint")})`;
 
   return (
     <button

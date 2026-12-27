@@ -1,3 +1,4 @@
+import { useLanguage } from "../context/LanguageContext";
 import { useEffect, useState } from "react";
 
 interface Props {
@@ -5,6 +6,7 @@ interface Props {
 }
 
 export default function LikeButton({ slug }: Props) {
+  const { t } = useLanguage();
   const [count, setCount] = useState(0);
   const [liked, setLiked] = useState(false);
   const [animating, setAnimating] = useState(false);
@@ -44,7 +46,7 @@ export default function LikeButton({ slug }: Props) {
           ? "bg-red-50 border-red-200 text-red-500"
           : "bg-[var(--color-bg)] border-[var(--color-border)] text-[var(--color-fg-subtle)] hover:border-red-200 hover:text-red-400"
       }`}
-      aria-label={liked ? "Liked" : "Like this post"}
+      aria-label={liked ? t("blog.liked") : t("blog.like")}
     >
       <svg
         className={`w-4 h-4 ${animating ? "animate-like-pop" : ""}`}
