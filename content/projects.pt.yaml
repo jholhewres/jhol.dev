@@ -5,8 +5,8 @@
   featured: true
 
 - name: "devpit Agents"
-  description: "Um app web em que você conversa com um assistente e com seus agentes. O nó conecta o seu computador a ele e roda o trabalho ali, com o seu próprio Claude Code e sessões do tmux. O nó é open source (Apache 2.0); o app web, não."
-  tags: [typescript, ai, agents, claude-code, mcp]
+  description: "Um app web em que você conversa com um assistente e com seus agentes. O nó conecta o seu computador a ele e roda o trabalho ali, nas pastas que você liberar. O nó é open source (Apache 2.0); o app web, não."
+  tags: [typescript, ai, agents, mcp]
   url: "https://github.com/jholhewres/devpit-agents-node"
   featured: true
 
