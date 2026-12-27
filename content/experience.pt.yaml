@@ -1,4 +1,4 @@
-- role: "Principal | Software Engineer Specialist"
+- role: "Principal Software Engineer"
   company: "HostGator América Latina"
   period: "Mai 2026 - Presente"
   description: "Atuo em iniciativas estratégicas de IA aplicadas aos produtos da HostGator América Latina, da análise do problema e do planejamento técnico à arquitetura e implementação. Principais produtos: GatorClaw, plataforma de agentes de IA baseada no projeto open source devclaw, que hoje também atende a Bluehost; e GatorLLM, gateway de provedores de LLM que centraliza integrações, padroniza o consumo de modelos e controla uso, custos e rastreabilidade."
@@ -8,13 +8,13 @@
   company: "HostGator América Latina"
   period: "Ago 2025 - Abr 2026"
   description: "Liderei o desenvolvimento técnico de soluções de IA generativa em produção para milhares de usuários. Projeto principal: SuperGator, plataforma de agentes de IA conversacionais para WhatsApp e sites, com atendimento automatizado 24/7. Arquitetura multiagentes com LangChain, pipelines de RAG, LLMOps e integração com múltiplas LLMs, com fallback e load balancing."
-  tags: [ai, langchain, rag, llmops, aws, typescript, go, php, python]
+  tags: [ai, rag, llmops, aws, typescript, go, php, python]
 
 - role: "Cofundador & AI Engineer"
   company: "IntegraBot.ai"
-  period: "Jan 2024 - Jun 2025"
-  description: "Cofundei e liderei o desenvolvimento técnico de uma plataforma no-code para criação e deploy de agentes de IA integrados à WhatsApp Business API, atendendo hotelaria, imobiliárias e serviços jurídicos. Construí sistemas multiagentes com LangChain/LangGraph, pipelines de RAG e LLMOps, em infraestrutura serverless na AWS."
-  tags: [ai, langchain, langgraph, rag, whatsapp, aws, startup]
+  period: "Jan 2024 - Presente"
+  description: "Cofundei e desenvolvo uma plataforma no-code para criação e deploy de agentes de IA integrados à WhatsApp Business API, para hotelaria, imobiliárias e serviços jurídicos. Sistemas multiagentes, pipelines de RAG e LLMOps na AWS."
+  tags: [ai, rag, whatsapp, aws, startup]
 
 - role: "Engineering Technical Lead"
   company: "AcesseSeuCondominio"
@@ -22,20 +22,14 @@
   description: "Liderei o desenvolvimento de um sistema de gestão condominial com 100k+ usuários ativos. Gerenciei um time de 11 pessoas, com revisões de código e rituais Scrum, e fui mentor de 6 desenvolvedores júnior e pleno. Arquitetei e desenvolvi novos produtos dentro do sistema."
   tags: [liderança, php, laravel, vue.js, docker, postgres, microsserviços]
 
-- role: "Full-Stack Engineer | Cofundador"
-  company: "Alta Forja Tecnologia"
-  period: "Jan 2022 - Dez 2024"
-  description: "Desenvolvi soluções sob medida em PHP/Laravel para clientes B2B. Implementei uma arquitetura de microsserviços com Docker e PostgreSQL e criei APIs REST para integração com sistemas ERP e CRM. Liderei o desenvolvimento de uma plataforma de IA para análise de dados empresariais."
-  tags: [php, laravel, vue.js, postgresql, docker, apis]
-
 - role: "Senior Back-end Engineer"
   company: "Atlas Technologies"
   period: "Jan 2023 - Dez 2023"
-  description: "Desenvolvi e mantive microsserviços críticos da plataforma FatalModel usando Laravel. Implementei múltiplas assinaturas simultâneas no mesmo checkout e melhorei a performance das APIs. Equipe internacional, Agile/Scrum."
+  description: "Desenvolvi e mantive microsserviços críticos de uma plataforma de assinaturas usando Laravel. Implementei múltiplas assinaturas simultâneas no mesmo checkout e melhorei a performance das APIs. Equipe internacional, Agile/Scrum."
   tags: [php, laravel, elasticsearch, docker, redis, mysql]
 
 - role: "Senior Full Stack Software Engineer"
   company: "AcesseSeuCondominio"
-  period: "Jun 2020 - Fev 2022"
+  period: "Jun 2020 - Set 2021"
   description: "Desenvolvi funcionalidades centrais da plataforma de gestão condominial."
   tags: [php, laravel, oracle, rabbitmq, vue.js]

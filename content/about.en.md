@@ -2,7 +2,7 @@ I'm **Jhol Hewres**, a Principal Software Engineer. I build open source tools fo
 
 I currently work at **HostGator Latin America** on strategic AI initiatives applied to products. The main ones are **GatorClaw**, an AI agent platform born from my open source project **devclaw** that now also serves Bluehost, and **GatorLLM**, the LLM gateway that centralizes model consumption across HostGator products.
 
-Before that, I co-founded **IntegraBot.ai**, a no-code platform for creating and deploying AI agents integrated with the WhatsApp Business API, serving hospitality, real estate and legal services.
+I am also a co-founder of **IntegraBot.ai**, a no-code platform for creating and deploying AI agents integrated with the WhatsApp Business API, for hospitality, real estate and legal services.
 
 ## Open source
 
@@ -15,17 +15,24 @@ The others are on the [projects](/projects) page.
 
 ## What I do day to day
 
-- Multi-agent systems with LangChain/LangGraph and intent routing
-- RAG pipelines (chunking, embeddings, reranking, vector databases)
-- LLMOps: tracing, response evaluation, hallucination and cost monitoring
-- Integration with multiple LLMs (OpenAI, Claude, Gemini) with fallback strategies
-- Serverless architecture on AWS (Lambda, SQS, DynamoDB, Bedrock)
+- Coding agents and orchestration: how several agents work in parallel, under review
+- MCP servers and clients
+- Products with LLMs in production, using more than one provider
+- Evaluating responses and tracking cost
+- Go, Rust and TypeScript services on AWS
 
 ## Background
 
-10+ years in software engineering. I've led a team of 11 people, built financial systems with banking integrations and worked on a platform with 100k+ users.
+More than 15 years in software engineering. I've led a team of 11 people, built financial systems with banking integrations and worked on a platform with 100k+ users.
 
-**Stack:** Go, Rust, TypeScript, PHP, Python | AWS, Docker, PostgreSQL, pgvector
+## Stack
+
+- **Languages:** Go, Rust, TypeScript, PHP, Python, SQL
+- **Backend:** Laravel, Livewire, Hono, Axum, FastAPI, Node.js, Bun
+- **Frontend and desktop:** React, Vue, Nuxt, Next.js, Tailwind CSS, Vite, Tauri
+- **Data and queues:** PostgreSQL, pgvector, MySQL, SQLite, Redis, RabbitMQ, SQS
+- **AI:** agents, MCP, RAG, evaluation, Claude, OpenAI
+- **Infrastructure:** AWS (including serverless), Docker, Linux, GitHub Actions, Cloudflare
 
 ## How I think about the work
 

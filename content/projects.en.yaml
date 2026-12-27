@@ -66,6 +66,6 @@
 
 - name: "IntegraBot.ai"
   description: "Platform I co-founded for creating AI agents that work on WhatsApp, without code, for hospitality, real estate and legal services."
-  tags: [ai, langchain, langgraph, whatsapp, mcp, saas]
+  tags: [ai, whatsapp, mcp, saas]
   url: "https://integrabot.ai"
   featured: false
