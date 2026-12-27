@@ -2,8 +2,10 @@ module jhol.dev
 
 go 1.25.0
 
+toolchain go1.27.5
+
 require (
-	github.com/yuin/goldmark v1.7.16
+	github.com/yuin/goldmark v1.7.17
 	github.com/yuin/goldmark-highlighting/v2 v2.0.0-20230729083705-37449abec8cc
 	gopkg.in/yaml.v3 v3.0.1
 )
