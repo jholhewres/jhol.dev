@@ -90,7 +90,7 @@ func (a *API) listPosts(w http.ResponseWriter, r *http.Request) {
 		Tags        []string `json:"tags"`
 		Summary     string   `json:"summary"`
 		ReadingTime int      `json:"reading_time"`
-		Image       string   `json:"image,omitempty"`
+		Thumb       string   `json:"thumb,omitempty"`
 	}
 
 	summaries := make([]postSummary, len(posts))
@@ -102,7 +102,7 @@ func (a *API) listPosts(w http.ResponseWriter, r *http.Request) {
 			Tags:        p.Tags,
 			Summary:     p.Summary,
 			ReadingTime: p.ReadingTime,
-			Image:       p.Image,
+			Thumb:       p.Thumb,
 		}
 	}
 

@@ -25,6 +25,7 @@ type Post struct {
 	Summary     string   `json:"summary"`
 	ReadingTime int      `json:"reading_time"`
 	Image       string   `json:"image,omitempty"`
+	Thumb       string   `json:"thumb,omitempty"`
 	Content     string   `json:"content,omitempty"`
 }
 
@@ -56,6 +57,9 @@ type Store struct {
 	Experience map[string][]Experience // lang -> experience
 	About      map[string]AboutContent // lang -> about HTML
 }
+
+// thumbFile is the optional 16:9 cover shown in post lists.
+const thumbFile = "thumb.webp"
 
 var md goldmark.Markdown
 
@@ -193,6 +197,10 @@ func (s *Store) loadPostDir(postDir, dirName string) error {
 		post, err := parsePost(data, urlSlug)
 		if err != nil {
 			return fmt.Errorf("parsing %s/%s: %w", dirName, name, err)
+		}
+
+		if _, err := os.Stat(filepath.Join(postDir, thumbFile)); err == nil {
+			post.Thumb = imageURL(thumbFile, urlSlug)
 		}
 
 		s.PostDirs[urlSlug] = postDir
