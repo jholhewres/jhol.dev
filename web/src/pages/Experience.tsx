@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useLanguage } from "../context/LanguageContext";
 import { useSEO } from "../hooks/useSEO";
-import BackNav from "../components/BackNav";
+import PageHeader from "../components/PageHeader";
+import Tags from "../components/Tags";
 import { ExperienceListSkeleton } from "../components/Skeleton";
 
 interface ExperienceItem {
@@ -11,6 +12,8 @@ interface ExperienceItem {
   description: string;
   tags: string[];
 }
+
+const isCurrent = (period: string) => /(Present|Presente)$/.test(period);
 
 export default function Experience() {
   const { lang, t } = useLanguage();
@@ -28,9 +31,8 @@ export default function Experience() {
   }, [lang]);
 
   return (
-    <div className="py-8">
-      <BackNav />
-      <h1 className="text-2xl font-bold mb-8">{t("experience.title")}</h1>
+    <div>
+      <PageHeader title={t("experience.title")} />
 
       {loading ? (
         <ExperienceListSkeleton count={3} />
@@ -39,35 +41,27 @@ export default function Experience() {
           {/* Timeline line */}
           <div className="absolute left-[7px] top-2 bottom-2 w-px bg-[var(--color-border)]" />
 
-          <div className="space-y-8">
+          <div className="space-y-10">
             {items.map((item, i) => (
               <div key={i} className="relative pl-8">
                 {/* Timeline dot */}
-                <div className="absolute left-0 top-2 w-[15px] h-[15px] rounded-full border-2 border-accent bg-[var(--color-bg)]" />
+                <div className={`absolute left-0 top-[7px] w-[15px] h-[15px] rounded-full border-2 ${
+                    isCurrent(item.period)
+                      ? "border-accent bg-accent"
+                      : "border-[var(--color-fg-subtle)] bg-[var(--color-bg)]"
+                  }`}
+                />
 
                 <div>
-                  <h3 className="font-semibold text-[var(--color-fg)]">{item.role}</h3>
-                  <div className="text-sm text-[var(--color-fg-muted)] mt-0.5">
-                    {item.company}
-                  </div>
-                  <div className="text-xs text-[var(--color-fg-subtle)] mt-0.5">
-                    {item.period}
-                  </div>
-                  <p className="text-sm text-[var(--color-fg-muted)] mt-2">
-                    {item.description}
-                  </p>
-                  {item.tags && item.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5 mt-2">
-                      {item.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="text-xs bg-[var(--color-border-subtle)] text-[var(--color-fg-muted)] px-2 py-0.5 rounded"
-                        >
-                          {tag}
-                        </span>
-                      ))}
+                  <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-x-4">
+                    <h2 className="font-semibold text-[var(--color-fg)]">{item.role}</h2>
+                    <div className="text-sm shrink-0 tabular-nums text-[var(--color-fg-subtle)] order-last sm:order-none">
+                      {item.period}
                     </div>
-                  )}
+                  </div>
+                  <div className="text-sm font-medium text-[var(--color-fg-muted)]">{item.company}</div>
+                  <p className="text-sm text-[var(--color-fg-muted)] mt-2 mb-3">{item.description}</p>
+                  <Tags tags={item.tags} />
                 </div>
               </div>
             ))}

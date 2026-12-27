@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLanguage } from "../context/LanguageContext";
 import { useSEO } from "../hooks/useSEO";
-import BackNav from "../components/BackNav";
+import PageHeader from "../components/PageHeader";
 import { ContentSkeleton } from "../components/Skeleton";
 
 export default function About() {
@@ -20,13 +20,12 @@ export default function About() {
   }, [lang]);
 
   return (
-    <div className="py-8">
-      <BackNav />
-      <h1 className="text-2xl font-bold mb-6">{t("nav.about")}</h1>
+    <div>
+      <PageHeader title={t("nav.about")} />
       {loading ? (
         <ContentSkeleton />
       ) : (
-        <div className="prose animate-fade-in" dangerouslySetInnerHTML={{ __html: html }} />
+        <div className="prose prose-about animate-fade-in" dangerouslySetInnerHTML={{ __html: html }} />
       )}
     </div>
   );

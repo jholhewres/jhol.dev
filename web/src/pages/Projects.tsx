@@ -1,16 +1,9 @@
 import { useEffect, useState } from "react";
 import { useLanguage } from "../context/LanguageContext";
 import { useSEO } from "../hooks/useSEO";
-import BackNav from "../components/BackNav";
+import PageHeader from "../components/PageHeader";
+import ProjectCard, { type Project } from "../components/ProjectCard";
 import { ProjectListSkeleton } from "../components/Skeleton";
-
-interface Project {
-  name: string;
-  description: string;
-  tags: string[];
-  url: string;
-  featured: boolean;
-}
 
 export default function Projects() {
   const { lang, t } = useLanguage();
@@ -31,38 +24,33 @@ export default function Projects() {
   const others = projects.filter((p) => !p.featured);
 
   return (
-    <div className="py-8">
-      <BackNav />
-      <h1 className="text-2xl font-bold mb-6">{t("projects.title")}</h1>
+    <div>
+      <PageHeader title={t("projects.title")} intro={t("projects.intro")} />
 
       {loading ? (
         <ProjectListSkeleton count={4} />
       ) : (
         <div className="animate-fade-in">
           {featured.length > 0 && (
-            <div className="mb-10">
-              <h2 className="text-sm font-medium text-[var(--color-fg-subtle)] uppercase tracking-wide mb-4">
-                {t("projects.featured")}
-              </h2>
+            <section className="mb-14">
+              <h2 className="section-title mb-4">{t("projects.featured")}</h2>
               <div className="grid gap-4">
                 {featured.map((p) => (
                   <ProjectCard key={p.name} project={p} />
                 ))}
               </div>
-            </div>
+            </section>
           )}
 
           {others.length > 0 && (
-            <div>
-              <h2 className="text-sm font-medium text-[var(--color-fg-subtle)] uppercase tracking-wide mb-4">
-                {t("projects.others")}
-              </h2>
-              <div className="grid gap-4">
+            <section>
+              <h2 className="section-title mb-4">{t("projects.others")}</h2>
+              <div className="grid sm:grid-cols-2 gap-4">
                 {others.map((p) => (
-                  <ProjectCard key={p.name} project={p} />
+                  <ProjectCard key={p.name} project={p} compact />
                 ))}
               </div>
-            </div>
+            </section>
           )}
 
           {projects.length === 0 && (
@@ -71,50 +59,5 @@ export default function Projects() {
         </div>
       )}
     </div>
-  );
-}
-
-function ProjectCard({ project }: { project: Project }) {
-  return (
-    <a
-      href={project.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="block border border-[var(--color-border-subtle)] rounded-lg p-4 hover:border-[var(--color-border)] transition-colors group"
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h3 className="font-semibold text-[var(--color-fg)] group-hover:text-accent transition-colors">
-            {project.name}
-          </h3>
-          <p className="text-sm text-[var(--color-fg-muted)] mt-1">{project.description}</p>
-          {project.tags && project.tags.length > 0 && (
-            <div className="flex flex-wrap gap-1.5 mt-2">
-              {project.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="text-xs bg-[var(--color-border-subtle)] text-[var(--color-fg-muted)] px-2 py-0.5 rounded"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-        <svg
-          className="w-4 h-4 text-[var(--color-fg-subtle)] group-hover:text-accent transition-colors shrink-0 mt-1"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-          />
-        </svg>
-      </div>
-    </a>
   );
 }

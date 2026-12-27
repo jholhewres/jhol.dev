@@ -19,9 +19,9 @@
   --color-bg: #0f1115;
   --color-fg: #e6e7ea;
   --color-fg-muted: #9ca3af;
-  --color-fg-subtle: #6b7280;
-  --color-border: #1f2430;
-  --color-border-subtle: #161a22;
+  --color-fg-subtle: #8b94a3;
+  --color-border: #262c38;
+  --color-border-subtle: #1b202a;
   --color-card: #141821;
   --color-accent: #60a5fa;
   --color-accent-hover: #93c5fd;
@@ -36,9 +36,23 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.section-title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-fg-subtle);
+}
+
 /* Prose styles for blog content */
 .prose {
-  max-width: 65ch;
+  max-width: 68ch;
 }
 
 .prose h1,
@@ -47,6 +61,7 @@ body {
 .prose h4 {
   font-weight: 600;
   line-height: 1.3;
+  letter-spacing: -0.01em;
   margin-top: 2em;
   margin-bottom: 0.5em;
 }
@@ -131,6 +146,7 @@ body {
 }
 
 .prose img {
+  border: 1px solid var(--color-border);
   border-radius: 0.5rem;
   margin-top: 1em;
   margin-bottom: 1em;
@@ -157,6 +173,32 @@ body {
 .prose th {
   background-color: var(--color-card);
   font-weight: 600;
+}
+
+/* The stack list on the About page: label on the left, items on the right */
+.prose-about > :first-child {
+  margin-top: 0;
+}
+
+.prose-about #stack + ul {
+  list-style: none;
+  padding-left: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.prose-about #stack + ul li {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  gap: 0 1rem;
+  margin: 0;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+@media (max-width: 640px) {
+  .prose-about #stack + ul li {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Dark mode prose overrides — code stays catppuccin in both themes */
@@ -300,5 +342,16 @@ body {
   .reading-mode-prose {
     font-size: 1.0625rem;
     line-height: 1.85;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

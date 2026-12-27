@@ -1,24 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "../context/LanguageContext";
 import { useSEO } from "../hooks/useSEO";
-import PostCard from "../components/PostCard";
-import BackNav from "../components/BackNav";
+import PageHeader from "../components/PageHeader";
+import PostCard, { type PostSummary } from "../components/PostCard";
 import { PostListSkeleton } from "../components/Skeleton";
 
-interface PostSummary {
-  slug: string;
-  title: string;
-  date: string;
-  tags: string[];
-  summary: string;
-  reading_time: number;
-}
+const TOP_TAGS = 7;
 
 export default function Blog() {
   const { lang, t } = useLanguage();
   const [posts, setPosts] = useState<PostSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [filterTag, setFilterTag] = useState<string | null>(null);
+  const [allTags, setAllTags] = useState(false);
   useSEO({ title: t("nav.blog"), description: t("seo.blog"), url: "/blog" });
 
   useEffect(() => {
@@ -30,65 +24,83 @@ export default function Blog() {
       .finally(() => setLoading(false));
   }, [lang]);
 
-  const allTags = [...new Set(posts.flatMap((p) => p.tags ?? []))].sort();
-  const filtered = filterTag
-    ? posts.filter((p) => p.tags?.includes(filterTag))
-    : posts;
+  const tags = useMemo(() => {
+    const count = new Map<string, number>();
+    posts.forEach((p) => p.tags?.forEach((tag) => count.set(tag, (count.get(tag) ?? 0) + 1)));
+    return [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([tag]) => tag);
+  }, [posts]);
+  const shownTags = tags.filter((tag, i) => allTags || i < TOP_TAGS || tag === filterTag);
+
+  const latest = filterTag ? undefined : posts[0];
+  const years = useMemo(() => {
+    const rest = filterTag ? posts.filter((p) => p.tags?.includes(filterTag)) : posts.slice(1);
+    const byYear = new Map<string, PostSummary[]>();
+    rest.forEach((p) => {
+      const year = p.date.slice(0, 4);
+      byYear.set(year, [...(byYear.get(year) ?? []), p]);
+    });
+    return [...byYear];
+  }, [posts, filterTag]);
+
+  const chip = (active: boolean) =>
+    `text-xs px-2.5 py-1 rounded-full border transition-colors ${
+      active
+        ? "bg-[var(--color-fg)] border-[var(--color-fg)] text-[var(--color-bg)]"
+        : "border-[var(--color-border)] text-[var(--color-fg-muted)] hover:border-[var(--color-fg-subtle)] hover:text-[var(--color-fg)]"
+    }`;
 
   return (
-    <div className="py-8">
-      <BackNav />
-      <h1 className="text-2xl font-bold mb-6">{t("blog.title")}</h1>
-
-      {allTags.length > 0 && (
-        <div className="flex flex-wrap gap-2 mb-8">
-          <button
-            onClick={() => setFilterTag(null)}
-            className={`text-xs px-2.5 py-1 rounded transition-colors ${
-              !filterTag
-                ? "bg-accent text-white"
-                : "bg-[var(--color-border-subtle)] text-[var(--color-fg-muted)] hover:bg-[var(--color-border)]"
-            }`}
-          >
-            All
-          </button>
-          {allTags.map((tag) => (
-            <button
-              key={tag}
-              onClick={() => setFilterTag(tag === filterTag ? null : tag)}
-              className={`text-xs px-2.5 py-1 rounded transition-colors ${
-                tag === filterTag
-                  ? "bg-accent text-white"
-                  : "bg-[var(--color-border-subtle)] text-[var(--color-fg-muted)] hover:bg-[var(--color-border)]"
-              }`}
-            >
-              {tag}
-            </button>
-          ))}
-        </div>
-      )}
+    <div>
+      <PageHeader title={t("blog.title")} intro={t("blog.intro")} />
 
       {loading ? (
         <PostListSkeleton count={5} />
       ) : (
-        <>
-          <div className="space-y-8 animate-fade-in">
-            {filtered.map((post) => (
-              <PostCard
-                key={post.slug}
-                slug={post.slug}
-                title={post.title}
-                date={post.date}
-                summary={post.summary}
-                tags={post.tags}
-                readingTime={post.reading_time}
-              />
-            ))}
-          </div>
-          {filtered.length === 0 && (
+        <div className="animate-fade-in">
+          {tags.length > 0 && (
+            <div className="flex flex-wrap gap-2 mb-8">
+              <button onClick={() => setFilterTag(null)} aria-pressed={!filterTag} className={chip(!filterTag)}>
+                {t("blog.all")}
+              </button>
+              {shownTags.map((tag) => (
+                <button
+                  key={tag}
+                  onClick={() => setFilterTag(tag === filterTag ? null : tag)}
+                  aria-pressed={tag === filterTag}
+                  className={chip(tag === filterTag)}
+                >
+                  {tag}
+                </button>
+              ))}
+              {tags.length > TOP_TAGS && (
+                <button
+                  onClick={() => setAllTags(!allTags)}
+                  aria-expanded={allTags}
+                  className="text-xs px-1.5 py-1 rounded text-accent hover:text-accent-hover transition-colors"
+                >
+                  {allTags ? t("blog.fewer_tags") : t("blog.more_tags")}
+                </button>
+              )}
+            </div>
+          )}
+
+          {latest && <PostCard post={latest} featured />}
+
+          {years.map(([year, list]) => (
+            <section key={year} className="mt-10">
+              <h2 className="section-title pb-2 border-b border-[var(--color-border)]">{year}</h2>
+              <div className="divide-y divide-[var(--color-border)]">
+                {list.map((post) => (
+                  <PostCard key={post.slug} post={post} />
+                ))}
+              </div>
+            </section>
+          ))}
+
+          {posts.length === 0 && (
             <p className="text-[var(--color-fg-subtle)] text-center py-12">{t("blog.empty")}</p>
           )}
-        </>
+        </div>
       )}
     </div>
   );

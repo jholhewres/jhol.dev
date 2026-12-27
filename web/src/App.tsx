@@ -21,7 +21,7 @@ export default function App() {
       <ThemeProvider>
         <LanguageProvider>
           <div className="min-h-screen flex flex-col bg-[var(--color-bg)] font-sans">
-            <main className="flex-1 mx-auto w-full max-w-[680px] px-5 pt-12">
+            <main className="flex-1 mx-auto w-full max-w-[720px] px-5 pt-8">
               <Suspense fallback={<Spinner />}>
                 <Routes>
                   <Route path="/" element={<Home />} />
