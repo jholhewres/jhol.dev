@@ -20,8 +20,8 @@ const translations: Record<string, Record<Lang, string>> = {
     pt: "Principal Software Engineer",
   },
   "home.subtitle": {
-    en: "I build open source tools for coding agents and AI systems that run in production.",
-    pt: "Faço ferramentas open source para agentes de código e sistemas de IA que rodam em produção.",
+    en: "I build open source tools for coding agents and AI systems that run in production, with Go, Rust and TypeScript.",
+    pt: "Faço ferramentas open source para agentes de código e sistemas de IA que rodam em produção, com Go, Rust e TypeScript.",
   },
   "home.recent_posts": { en: "Recent Posts", pt: "Posts Recentes" },
   "home.view_all": { en: "View all posts", pt: "Ver todos os posts" },
