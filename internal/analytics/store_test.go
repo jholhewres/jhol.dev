@@ -4,8 +4,11 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"testing"
 	"time"
+	"unsafe"
 )
 
 func TestNewCreatesDir(t *testing.T) {
@@ -170,4 +173,146 @@ func TestNoIPFieldInJSON(t *testing.T) {
 		}
 	}
 	_ = jsonStr
+}
+
+func TestRotationKeepsEarlierArchives(t *testing.T) {
+	dir := t.TempDir()
+	s, err := New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"/first", "/second", "/third"} {
+		s.mu.Lock()
+		for i := 0; i < maxEvents; i++ {
+			s.events = append(s.events, Event{Path: path, Country: "XX", Ts: 1})
+		}
+		s.mu.Unlock()
+		if err := s.Add(Event{Path: "/last"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	archives, _ := filepath.Glob(filepath.Join(dir, "visits-*.json"))
+	if len(archives) != 3 {
+		t.Errorf("expected 3 archives, got %v", archives)
+	}
+}
+
+func TestRecordIsBounded(t *testing.T) {
+	dir := t.TempDir()
+	s, err := New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.mu.Lock()
+	for i := 0; i < maxPerDay+5000; i++ {
+		s.append(Event{Path: "/", Country: "XX", Ts: time.Now().Unix()})
+	}
+	recorded := s.dayCount
+	s.mu.Unlock()
+	if recorded != maxPerDay {
+		t.Errorf("recorded %d, want %d", recorded, maxPerDay)
+	}
+
+	// With every archive slot taken, memory stops growing and nothing is erased.
+	full := t.TempDir()
+	for i := 0; i < maxArchives; i++ {
+		os.WriteFile(filepath.Join(full, "visits-"+strconv.Itoa(i)+".json"), []byte("{}"), 0644)
+	}
+	s, _ = New(full)
+	s.mu.Lock()
+	for i := 0; i < maxEvents+500; i++ {
+		s.append(Event{Path: "/", Ts: 1})
+	}
+	kept := len(s.events)
+	s.mu.Unlock()
+	if kept != maxEvents+1 {
+		t.Errorf("kept %d events, want %d", kept, maxEvents+1)
+	}
+}
+
+func TestCloseKeepsQueuedEvents(t *testing.T) {
+	dir := t.TempDir()
+	s, err := New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 50; i++ {
+		s.Record(Event{Path: "/", Country: "XX", Ts: time.Now().Unix()})
+	}
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	s2, err := New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(s2.events) != 50 {
+		t.Errorf("expected 50 events after restart, got %d", len(s2.events))
+	}
+}
+
+func TestRotationIsRetriedAfterAFailure(t *testing.T) {
+	dir := t.TempDir()
+	s, err := New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	s.dir = filepath.Join(dir, "missing")
+	for i := 0; i < maxEvents+10; i++ {
+		s.append(Event{Path: "/", Ts: 1})
+	}
+	if len(s.events) != maxEvents+1 {
+		t.Fatalf("kept %d events", len(s.events))
+	}
+
+	s.dir = dir
+	s.retryAt = time.Now()
+	s.append(Event{Path: "/after", Ts: 1})
+	if len(s.events) != 1 {
+		t.Errorf("rotation not retried: %d events", len(s.events))
+	}
+}
+
+func TestTruncateCopies(t *testing.T) {
+	long := strings.Repeat("a", 7000)
+	if got := truncate(long, 200); len(got) != 200 || unsafe.StringData(got) == unsafe.StringData(long) {
+		t.Error("the kept part still points at the original string")
+	}
+}
+
+func TestRecordDoesNotWritePerEvent(t *testing.T) {
+	dir := t.TempDir()
+	s, err := New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const n = 500
+	for i := 0; i < n; i++ {
+		s.Record(Event{Path: "/", Ts: time.Now().Unix()})
+	}
+	for deadline := time.Now().Add(2 * time.Second); s.Stats(time.Hour).Total < n; {
+		if time.Now().After(deadline) {
+			t.Fatal("views not recorded")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	// All are in memory and the flush period has not ended: nothing written yet.
+	if _, err := os.Stat(filepath.Join(dir, "visits.json")); !os.IsNotExist(err) {
+		t.Errorf("visits.json written before the flush period: %v", err)
+	}
+	if err := s.Close(); err != nil {
+		t.Fatal(err)
+	}
+	again, err := New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer again.Close()
+	if got := again.Stats(time.Hour).Total; got != n {
+		t.Errorf("%d events on disk, want %d", got, n)
+	}
 }

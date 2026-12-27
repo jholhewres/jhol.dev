@@ -1,12 +1,16 @@
 package server
 
 import (
+	"context"
 	"fmt"
 	"io/fs"
 	"log"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"jhol.dev/internal/analytics"
@@ -17,12 +21,12 @@ import (
 )
 
 type Config struct {
-	Port        int
-	ContentDir  string
-	DevMode     bool
-	FrontendFS  fs.FS
-	DataDir     string
-	AdminToken  string
+	Port       int
+	ContentDir string
+	DevMode    bool
+	FrontendFS fs.FS
+	DataDir    string
+	AdminToken string
 }
 
 func Run(cfg Config) error {
@@ -83,5 +87,33 @@ func Run(cfg Config) error {
 
 	addr := fmt.Sprintf(":%d", cfg.Port)
 	log.Printf("Server starting on %s (content: %s)", addr, cfg.ContentDir)
-	return http.ListenAndServe(addr, handler)
+
+	srv := &http.Server{
+		Addr:              addr,
+		Handler:           handler,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       30 * time.Second,
+		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       2 * time.Minute,
+		MaxHeaderBytes:    64 << 10,
+	}
+	stop := make(chan os.Signal, 1)
+	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
+	drained := make(chan struct{})
+	go func() {
+		defer close(drained)
+		<-stop
+		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+		defer cancel()
+		srv.Shutdown(ctx)
+		if err := analyticsStore.Close(); err != nil {
+			log.Printf("analytics: final flush failed: %v", err)
+		}
+	}()
+
+	if err := srv.ListenAndServe(); err != http.ErrServerClosed {
+		return err
+	}
+	<-drained
+	return nil
 }

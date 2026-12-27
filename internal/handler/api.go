@@ -31,16 +31,18 @@ func NewAPI(store *content.Store, dataDir string, viewsStore *views.Store) *API 
 }
 
 func (a *API) RegisterRoutes(mux *http.ServeMux) {
+	// A visitor's browser must not count for another site's page.
+	sameOrigin := http.NewCrossOriginProtection()
+
 	mux.HandleFunc("GET /api/posts", a.listPosts)
 	mux.HandleFunc("GET /api/posts/{slug}", a.getPost)
 	mux.HandleFunc("GET /api/posts/{slug}/likes", a.getLikes)
-	mux.HandleFunc("POST /api/posts/{slug}/like", a.addLike)
+	mux.Handle("POST /api/posts/{slug}/like", sameOrigin.Handler(http.HandlerFunc(a.addLike)))
 	mux.HandleFunc("GET /api/posts/{slug}/views", a.getViews)
-	mux.HandleFunc("POST /api/posts/{slug}/view", a.addView)
+	mux.Handle("POST /api/posts/{slug}/view", sameOrigin.Handler(http.HandlerFunc(a.addView)))
 	mux.HandleFunc("GET /api/projects", a.listProjects)
 	mux.HandleFunc("GET /api/experience", a.listExperience)
 	mux.HandleFunc("GET /api/about", a.getAbout)
-	mux.HandleFunc("POST /api/contact", a.submitContact)
 	mux.HandleFunc("GET /blog-images/{slug}/{file}", a.getPostImage)
 }
 
@@ -238,24 +240,4 @@ func (a *API) addView(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, map[string]int{"views": count})
-}
-
-func (a *API) submitContact(w http.ResponseWriter, r *http.Request) {
-	var body struct {
-		Name    string `json:"name"`
-		Email   string `json:"email"`
-		Message string `json:"message"`
-	}
-
-	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-		http.Error(w, "Invalid request body", http.StatusBadRequest)
-		return
-	}
-
-	if body.Name == "" || body.Email == "" || body.Message == "" {
-		http.Error(w, "All fields are required", http.StatusBadRequest)
-		return
-	}
-
-	writeJSON(w, map[string]string{"status": "ok"})
 }

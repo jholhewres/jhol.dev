@@ -67,8 +67,9 @@ func TestPageViewRecordsCountry(t *testing.T) {
 	req.Header.Set("CF-IPCountry", "BR")
 	h.ServeHTTP(httptest.NewRecorder(), req)
 
-	// Wait for async Add goroutine
-	time.Sleep(50 * time.Millisecond)
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
 
 	st := store.Stats(24 * time.Hour)
 	if st.Total != 1 {
@@ -94,8 +95,9 @@ func TestPageViewDoesNotPersistIP(t *testing.T) {
 	req.Header.Set("CF-IPCountry", "BR")
 	h.ServeHTTP(httptest.NewRecorder(), req)
 
-	// Wait for async Add goroutine
-	time.Sleep(50 * time.Millisecond)
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
 
 	// Read the raw JSON file and verify the IP does not appear
 	raw, err := os.ReadFile(filepath.Join(dir, "visits.json"))
@@ -123,5 +125,84 @@ func TestPageViewDoesNotPersistIP(t *testing.T) {
 				t.Errorf("event JSON must not have field %q", forbidden)
 			}
 		}
+	}
+}
+
+func TestPageViewRecordsOnlyPagesThatExist(t *testing.T) {
+	dir := t.TempDir()
+	store, err := analytics.New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := PageView(store)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/about" {
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+
+	long := strings.Repeat("a", 7000)
+	for _, path := range []string{"/" + long, "/other", "/about"} {
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		req.Header.Set("User-Agent", "Mozilla/5.0 Chrome/120")
+		req.Header.Set("Referer", "https://"+long+"/")
+		req.Header.Set("CF-IPCity", long)
+		h.ServeHTTP(httptest.NewRecorder(), req)
+	}
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	st := store.Stats(24 * time.Hour)
+	if st.Total != 1 || st.ByPath["/about"] != 1 {
+		t.Errorf("expected only /about, got %v", st.ByPath)
+	}
+	if fi, err := os.Stat(filepath.Join(dir, "visits.json")); err != nil || fi.Size() > 1000 {
+		t.Errorf("visits.json not bounded: %v %v", fi, err)
+	}
+}
+
+func TestPageViewLimitsEachClient(t *testing.T) {
+	store := newStore(t)
+	h := PageView(store)(nopHandler)
+	for _, addr := range []string{"1.1.1.1:1", "2.2.2.2:1"} {
+		for i := 0; i < 100; i++ {
+			req := httptest.NewRequest(http.MethodGet, "/about", nil)
+			req.RemoteAddr = addr
+			h.ServeHTTP(httptest.NewRecorder(), req)
+		}
+	}
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if n := store.Stats(24 * time.Hour).Total; n != 120 {
+		t.Errorf("recorded %d views, want 60 per client", n)
+	}
+}
+
+func TestPageViewDoesNotWritePerView(t *testing.T) {
+	dir := t.TempDir()
+	store, err := analytics.New(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := PageView(store)(nopHandler)
+	for i := 0; i < 20; i++ {
+		h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/about", nil))
+	}
+	for deadline := time.Now().Add(2 * time.Second); store.Stats(time.Hour).Total < 20; {
+		if time.Now().After(deadline) {
+			t.Fatal("views not recorded")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	// All are in memory and the flush period has not ended: nothing written yet.
+	if _, err := os.Stat(filepath.Join(dir, "visits.json")); !os.IsNotExist(err) {
+		t.Errorf("visits.json written before the flush period: %v", err)
+	}
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "visits.json")); err != nil {
+		t.Error(err)
 	}
 }

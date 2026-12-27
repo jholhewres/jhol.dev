@@ -17,17 +17,19 @@ var spaRoutes = []string{
 	"/", "/about", "/blog", "/projects", "/experience", "/contact", "/admin/stats",
 }
 
-func isKnownSPARoute(path string) bool {
+func (s *SPA) isKnownRoute(path string) bool {
 	for _, r := range spaRoutes {
 		if path == r {
 			return true
 		}
 	}
-	// /blog/<slug> is also valid
-	if strings.HasPrefix(path, "/blog/") && len(path) > len("/blog/") {
-		return true
+	// /blog/<slug> is valid only for a post that exists
+	slug, ok := strings.CutPrefix(path, "/blog/")
+	if !ok {
+		return false
 	}
-	return false
+	_, ok = s.store.PostDirs[strings.TrimSuffix(slug, "/")]
+	return ok
 }
 
 type SPA struct {
@@ -84,7 +86,7 @@ func (s *SPA) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	// Return 404 for routes not in the known SPA whitelist so crawlers get
 	// correct HTTP status. The body still contains index.html so the React
 	// NotFound page can render for real browsers.
-	if !isKnownSPARoute(r.URL.Path) {
+	if !s.isKnownRoute(r.URL.Path) {
 		w.WriteHeader(http.StatusNotFound)
 	}
 	w.Write([]byte(html))

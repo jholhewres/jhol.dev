@@ -7,6 +7,7 @@ import (
 	"log"
 	"os"
 
+	"jhol.dev/internal/middleware"
 	"jhol.dev/internal/server"
 )
 
@@ -18,8 +19,16 @@ func main() {
 	contentDir := flag.String("content", "content", "content directory path")
 	dataDir := flag.String("data", "data", "data directory for likes, etc.")
 	dev := flag.Bool("dev", false, "enable dev mode (proxy to Vite)")
-	adminToken := flag.String("admin-token", os.Getenv("ADMIN_TOKEN"), "admin token for /api/admin/stats")
+	adminToken := flag.String("admin-token", "", "admin token for /api/admin/stats (default: $ADMIN_TOKEN)")
+	proxies := flag.String("trusted-proxies", os.Getenv("TRUSTED_PROXIES"), "comma-separated addresses or CIDRs of reverse proxies that set X-Real-IP, besides loopback")
 	flag.Parse()
+	if *adminToken == "" {
+		*adminToken = os.Getenv("ADMIN_TOKEN")
+	}
+
+	if err := middleware.TrustProxies(*proxies); err != nil {
+		log.Fatal(err)
+	}
 
 	var frontendFS fs.FS
 	if !*dev {

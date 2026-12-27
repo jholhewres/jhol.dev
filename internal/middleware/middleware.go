@@ -6,7 +6,9 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net"
 	"net/http"
+	"net/netip"
 	"strings"
 	"sync"
 	"time"
@@ -45,19 +47,22 @@ func Logger(next http.Handler) http.Handler {
 		if country == "" {
 			country = "-"
 		}
-		ua := r.UserAgent()
-		if len(ua) > 60 {
-			ua = ua[:60]
-		}
 		log.Printf("%s %s %d %s %s %q",
-			r.Method,
-			r.URL.Path,
+			clip(r.Method, 16),
+			clip(r.URL.EscapedPath(), 200),
 			rec.status,
 			time.Since(start).Round(time.Millisecond),
-			country,
-			ua,
+			clip(country, 2),
+			clip(r.UserAgent(), 60),
 		)
 	})
+}
+
+func clip(s string, n int) string {
+	if len(s) > n {
+		return s[:n]
+	}
+	return s
 }
 
 // Chain applies middleware in order (outermost first).
@@ -143,7 +148,7 @@ func CacheAPI(next http.Handler) http.Handler {
 	})
 }
 
-// RateLimiter provides per-IP rate limiting for POST endpoints.
+// RateLimiter counts requests per client, as ClientIP names it, in fixed windows.
 type RateLimiter struct {
 	mu       sync.Mutex
 	visitors map[string]*visitor
@@ -152,8 +157,8 @@ type RateLimiter struct {
 }
 
 type visitor struct {
-	count    int
-	lastSeen time.Time
+	count int
+	start time.Time
 }
 
 // NewRateLimiter creates a rate limiter (e.g., 10 requests per minute).
@@ -169,7 +174,7 @@ func NewRateLimiter(rate int, window time.Duration) *RateLimiter {
 			time.Sleep(window)
 			rl.mu.Lock()
 			for ip, v := range rl.visitors {
-				if time.Since(v.lastSeen) > window*2 {
+				if time.Since(v.start) > window {
 					delete(rl.visitors, ip)
 				}
 			}
@@ -187,54 +192,115 @@ func (rl *RateLimiter) Middleware(next http.Handler) http.Handler {
 			return
 		}
 
-		ip := extractIP(r)
-
-		rl.mu.Lock()
-		v, exists := rl.visitors[ip]
-		if !exists {
-			rl.visitors[ip] = &visitor{count: 1, lastSeen: time.Now()}
-			rl.mu.Unlock()
-			next.ServeHTTP(w, r)
+		if !rl.Allow(ClientIP(r)) {
+			rl.Reject(w)
 			return
 		}
-
-		if time.Since(v.lastSeen) > rl.window {
-			v.count = 1
-			v.lastSeen = time.Now()
-			rl.mu.Unlock()
-			next.ServeHTTP(w, r)
-			return
-		}
-
-		v.count++
-		v.lastSeen = time.Now()
-		if v.count > rl.rate {
-			rl.mu.Unlock()
-			w.Header().Set("Retry-After", fmt.Sprintf("%d", int(rl.window.Seconds())))
-			http.Error(w, "Too many requests", http.StatusTooManyRequests)
-			return
-		}
-		rl.mu.Unlock()
-
 		next.ServeHTTP(w, r)
 	})
 }
 
-func extractIP(r *http.Request) string {
-	// Cloudflare / proxy real IP
-	if cf := r.Header.Get("CF-Connecting-IP"); cf != "" {
-		return cf
+// maxKeys bounds the clients one limiter follows; past it, a new one takes the
+// place of any other, so nobody is refused for being new.
+const maxKeys = 100000
+
+// Allow counts one request for key and reports whether it is within the rate.
+func (rl *RateLimiter) Allow(key string) bool {
+	rl.mu.Lock()
+	defer rl.mu.Unlock()
+
+	v, exists := rl.visitors[key]
+	if !exists && len(rl.visitors) >= maxKeys {
+		for other := range rl.visitors {
+			delete(rl.visitors, other)
+			break
+		}
 	}
-	if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
-		parts := strings.Split(xff, ",")
-		return strings.TrimSpace(parts[0])
+	if !exists || time.Since(v.start) > rl.window {
+		rl.visitors[key] = &visitor{count: 1, start: time.Now()}
+		return true
 	}
-	// Strip port from RemoteAddr
-	ip := r.RemoteAddr
-	if idx := strings.LastIndex(ip, ":"); idx != -1 {
-		ip = ip[:idx]
+	if v.count >= rl.rate {
+		return false
 	}
-	return ip
+	v.count++
+	return true
+}
+
+// Forgive takes back one request that Allow counted for key.
+func (rl *RateLimiter) Forgive(key string) {
+	rl.mu.Lock()
+	defer rl.mu.Unlock()
+
+	if v, exists := rl.visitors[key]; exists && v.count > 0 {
+		v.count--
+	}
+}
+
+// Reject answers 429.
+func (rl *RateLimiter) Reject(w http.ResponseWriter) {
+	w.Header().Set("Retry-After", fmt.Sprintf("%d", int(rl.window.Seconds())))
+	http.Error(w, "Too many requests", http.StatusTooManyRequests)
+}
+
+var trustedProxies = []netip.Prefix{
+	netip.MustParsePrefix("127.0.0.0/8"),
+	netip.MustParsePrefix("::1/128"),
+}
+
+// TrustProxies adds reverse proxies, as comma-separated addresses or CIDRs, to
+// the loopback ones. Call it before serving. Each must set X-Real-IP on every
+// request, replacing what the client sent.
+func TrustProxies(list string) error {
+	for _, s := range strings.Split(list, ",") {
+		if s = strings.TrimSpace(s); s == "" {
+			continue
+		}
+		p, err := netip.ParsePrefix(s)
+		if err != nil {
+			addr, err := netip.ParseAddr(s)
+			if err != nil {
+				return fmt.Errorf("trusted proxy %q is not an address or CIDR", s)
+			}
+			p = netip.PrefixFrom(addr, addr.BitLen())
+		}
+		trustedProxies = append(trustedProxies, p)
+	}
+	return nil
+}
+
+// ClientIP returns what identifies a client in the limits: its IPv4 address, or
+// its IPv6 /64, since one client usually holds a whole /64. X-Real-IP counts
+// only when it comes from a trusted proxy; any other forwarding header is
+// written by the client and is ignored.
+func ClientIP(r *http.Request) string { return clientKey(r, 64) }
+
+// ClientSite is ClientIP with an IPv6 address cut to its /48, the most one
+// customer is usually given.
+func ClientSite(r *http.Request) string { return clientKey(r, 48) }
+
+func clientKey(r *http.Request, bits int) string {
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		host = r.RemoteAddr
+	}
+	addr, err := netip.ParseAddr(host)
+	if err != nil {
+		return host
+	}
+	addr = addr.Unmap()
+	for _, p := range trustedProxies {
+		if p.Contains(addr) {
+			if real, err := netip.ParseAddr(r.Header.Get("X-Real-IP")); err == nil {
+				addr = real.Unmap()
+			}
+			break
+		}
+	}
+	if addr.Is6() {
+		return netip.PrefixFrom(addr.WithZone(""), bits).Masked().String()
+	}
+	return addr.String()
 }
 
 // ETag generates an ETag header from content bytes.

@@ -5,7 +5,7 @@ RUN npm ci
 COPY web/ ./
 RUN npm run build
 
-FROM golang:1.24-alpine AS build
+FROM golang:1.27-alpine AS build
 WORKDIR /app
 COPY go.* ./
 RUN go mod download
@@ -16,6 +16,7 @@ RUN CGO_ENABLED=0 go build -o /bin/server ./cmd/server
 FROM alpine:3.20
 COPY --from=build /bin/server /server
 COPY content/ /content/
-RUN mkdir -p /data
+RUN adduser -D -H app && mkdir -p /data && chown app /data
+USER app
 EXPOSE 8123
 CMD ["/server", "-content", "/content", "-data", "/data", "-port", "8123"]

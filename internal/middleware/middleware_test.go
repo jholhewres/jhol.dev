@@ -23,9 +23,9 @@ func TestSecurityHeaders(t *testing.T) {
 
 	tests := map[string]string{
 		"X-Content-Type-Options": "nosniff",
-		"X-Frame-Options":       "DENY",
-		"Referrer-Policy":       "strict-origin-when-cross-origin",
-		"X-XSS-Protection":      "1; mode=block",
+		"X-Frame-Options":        "DENY",
+		"Referrer-Policy":        "strict-origin-when-cross-origin",
+		"X-XSS-Protection":       "1; mode=block",
 	}
 
 	for header, want := range tests {
@@ -197,23 +197,26 @@ func TestRateLimiterDifferentIPs(t *testing.T) {
 	}
 }
 
-func TestExtractIPFromCloudflare(t *testing.T) {
-	req := httptest.NewRequest("GET", "/", nil)
-	req.Header.Set("CF-Connecting-IP", "9.8.7.6")
-	req.RemoteAddr = "127.0.0.1:1234"
-
-	if got := extractIP(req); got != "9.8.7.6" {
-		t.Errorf("extractIP with CF header = %q, want 9.8.7.6", got)
-	}
-}
-
-func TestExtractIPFromXFF(t *testing.T) {
-	req := httptest.NewRequest("GET", "/", nil)
-	req.Header.Set("X-Forwarded-For", "5.6.7.8, 10.0.0.1")
-	req.RemoteAddr = "127.0.0.1:1234"
-
-	if got := extractIP(req); got != "5.6.7.8" {
-		t.Errorf("extractIP with XFF = %q, want 5.6.7.8", got)
+func TestClientIP(t *testing.T) {
+	for _, c := range []struct {
+		name, remote, want string
+		headers            map[string]string
+	}{
+		{"proxy address", "127.0.0.1:1234", "5.6.7.8", map[string]string{"X-Real-IP": "5.6.7.8"}},
+		{"client headers ignored", "127.0.0.1:1234", "5.6.7.8", map[string]string{
+			"X-Real-IP": "5.6.7.8", "CF-Connecting-IP": "9.9.9.9", "X-Forwarded-For": "9.9.9.9, 5.6.7.8"}},
+		{"header from another machine ignored", "7.7.7.7:1234", "7.7.7.7", map[string]string{"X-Real-IP": "5.6.7.8"}},
+		{"not an address", "127.0.0.1:1234", "127.0.0.1", map[string]string{"X-Real-IP": "x"}},
+		{"ipv6", "[2001:db8::1]:1234", "2001:db8::/64", nil},
+	} {
+		req := httptest.NewRequest("GET", "/", nil)
+		req.RemoteAddr = c.remote
+		for k, v := range c.headers {
+			req.Header.Set(k, v)
+		}
+		if got := ClientIP(req); got != c.want {
+			t.Errorf("%s: got %q, want %q", c.name, got, c.want)
+		}
 	}
 }
 
@@ -298,5 +301,18 @@ func TestLoggerCapturesStatusCode(t *testing.T) {
 	line := buf.String()
 	if !strings.Contains(line, "418") {
 		t.Errorf("log line missing status 418: %q", line)
+	}
+}
+
+func TestLoggerWritesOneLinePerRequest(t *testing.T) {
+	var buf bytes.Buffer
+	log.SetOutput(&buf)
+	defer log.SetOutput(nil)
+
+	h := Logger(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+	h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/a%0Ab", nil))
+
+	if n := strings.Count(buf.String(), "\n"); n != 1 {
+		t.Errorf("got %d lines: %q", n, buf.String())
 	}
 }
