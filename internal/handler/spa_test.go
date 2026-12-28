@@ -28,3 +28,26 @@ func TestSPAStatusByRoute(t *testing.T) {
 		}
 	}
 }
+
+func TestMovedPostRedirects(t *testing.T) {
+	spa := NewSPA(
+		fstest.MapFS{"index.html": {Data: []byte("<html></html>")}},
+		&content.Store{
+			PostDirs: map[string]string{"new-post": "dir"},
+			Aliases:  map[string]string{"old-post": "new-post", "new-post": "new-post"},
+		},
+	)
+	for path, want := range map[string]string{
+		"/blog/old-post":   "/blog/new-post",
+		"/blog/old-post/":  "/blog/new-post",
+		"/blog/new-post":   "",
+		"/blog/old-post/x": "",
+		"/old-post":        "",
+	} {
+		w := httptest.NewRecorder()
+		spa.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		if got := w.Header().Get("Location"); got != want || (want != "") != (w.Code == 301) {
+			t.Errorf("%s = %d to %q, want %q", path, w.Code, got, want)
+		}
+	}
+}

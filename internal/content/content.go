@@ -27,6 +27,7 @@ type Post struct {
 	Image       string   `json:"image,omitempty"`
 	Thumb       string   `json:"thumb,omitempty"`
 	Content     string   `json:"content,omitempty"`
+	Aliases     []string `json:"-"` // earlier slugs, redirected here
 }
 
 type Project struct {
@@ -53,6 +54,7 @@ type Store struct {
 	Posts      map[string][]Post       // lang -> sorted posts
 	PostMap   map[string]map[string]Post // lang -> slug -> post
 	PostDirs   map[string]string        // slug -> post directory on disk (for serving images)
+	Aliases    map[string]string        // old slug -> slug of the post that took its place
 	Projects   map[string][]Project    // lang -> projects
 	Experience map[string][]Experience // lang -> experience
 	About      map[string]AboutContent // lang -> about HTML
@@ -85,6 +87,7 @@ func Load(contentDir string) (*Store, error) {
 		Posts:      make(map[string][]Post),
 		PostMap:    make(map[string]map[string]Post),
 		PostDirs:   make(map[string]string),
+		Aliases:    make(map[string]string),
 		Projects:   make(map[string][]Project),
 		Experience: make(map[string][]Experience),
 		About:      make(map[string]AboutContent),
@@ -204,6 +207,9 @@ func (s *Store) loadPostDir(postDir, dirName string) error {
 		}
 
 		s.PostDirs[urlSlug] = postDir
+		for _, old := range post.Aliases {
+			s.Aliases[old] = urlSlug
+		}
 		s.Posts[lang] = append(s.Posts[lang], post)
 
 		if s.PostMap[lang] == nil {
@@ -222,6 +228,7 @@ type frontmatter struct {
 	Summary     string   `yaml:"summary"`
 	ReadingTime int      `yaml:"reading_time"`
 	Image       string   `yaml:"image"`
+	Aliases     []string `yaml:"aliases"`
 }
 
 func parsePost(data []byte, slug string) (Post, error) {
@@ -250,6 +257,7 @@ func parsePost(data []byte, slug string) (Post, error) {
 		ReadingTime: readingTime,
 		Image:       imageURL(fm.Image, slug),
 		Content:     rewriteImageSrcs(buf.String(), slug),
+		Aliases:     fm.Aliases,
 	}, nil
 }
 

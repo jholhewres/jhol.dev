@@ -1,6 +1,8 @@
 package content
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -77,5 +79,24 @@ image: cover.png
 	want := `src="/blog-images/test-post/arch.png"`
 	if !strings.Contains(post.Content, want) {
 		t.Errorf("Content missing %q, got: %s", want, post.Content)
+	}
+}
+
+func TestLoadPostAliases(t *testing.T) {
+	dir := t.TempDir()
+	post := filepath.Join(dir, "blog", "2026", "2026-01-02-new-post")
+	if err := os.MkdirAll(post, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	body := "---\ntitle: T\ndate: 2026-01-02\naliases: [\"old-post\"]\n---\ntext\n"
+	if err := os.WriteFile(filepath.Join(post, "index.en.md"), []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s, err := Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.Aliases["old-post"] != "new-post" || len(s.Posts["en"]) != 1 {
+		t.Errorf("aliases = %v, posts = %d", s.Aliases, len(s.Posts["en"]))
 	}
 }

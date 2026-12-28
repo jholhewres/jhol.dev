@@ -47,6 +47,16 @@ func NewSPA(fsys fs.FS, store *content.Store) *SPA {
 }
 
 func (s *SPA) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	// A post that moved; a published one is never hidden by an alias
+	if old, ok := strings.CutPrefix(r.URL.Path, "/blog/"); ok {
+		old = strings.TrimSuffix(old, "/")
+		_, live := s.store.PostDirs[old]
+		if slug, moved := s.store.Aliases[old]; moved && !live {
+			http.Redirect(w, r, "/blog/"+slug, http.StatusMovedPermanently)
+			return
+		}
+	}
+
 	// Try to serve the exact file
 	path := strings.TrimPrefix(r.URL.Path, "/")
 	if path == "" {
