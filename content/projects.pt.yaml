@@ -40,6 +40,12 @@
   url: "https://github.com/jholhewres/draftmind"
   featured: false
 
+- name: "CS2Mix"
+  description: "Plataforma de mix competitivo para comunidades de Counter-Strike 2, com ranking, temporadas e estatísticas."
+  tags: [games, cs2]
+  url: "https://cs2mix.online"
+  featured: false
+
 - name: "assay"
   description: "CLI que mede um texto contra uma rubrica e calibra a rubrica com casos cuja resposta você já conhece. Também é plugin do Claude Code."
   tags: [javascript, ai, evals, cli]
